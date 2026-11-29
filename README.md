@@ -29,7 +29,7 @@
 <div align="center">
 
 ![](https://img.shields.io/badge/🔒_Docker_daemon_never_exposed-1a1a2e?style=for-the-badge)
-![](https://img.shields.io/badge/📋_Nine_calls,_nothing_else-1a1a2e?style=for-the-badge)
+![](https://img.shields.io/badge/📋_Ten_calls,_nothing_else-1a1a2e?style=for-the-badge)
 ![](https://img.shields.io/badge/🔑_Token_on_every_request-1a1a2e?style=for-the-badge)
 ![](https://img.shields.io/badge/🐳_One_container,_one_variable-1a1a2e?style=for-the-badge)
 ![](https://img.shields.io/badge/♻️_Stateless-1a1a2e?style=for-the-badge)
@@ -88,7 +88,7 @@ It runs next to Docker on the remote host, reads the local socket, and answers L
 
 ### Security
 
-The token is compared in constant time, and on every route but `/health` a request without the right one gets `401` whatever it asks for, so an unauthenticated caller cannot tell which routes exist. After the check, the token is removed from the request: Docker never sees it. The eight calls are the whole surface a leaked token gives away — list existing containers, read their details and logs, and control their lifecycle, never compromise the host or read the values of their environment.
+The token is compared in constant time, and on every route but `/health` a request without the right one gets `401` whatever it asks for, so an unauthenticated caller cannot tell which routes exist. After the check, the token is removed from the request: Docker never sees it. The ten calls are the whole surface a leaked token gives away — list existing containers, read their details and logs, control their lifecycle, and read the host's size, what Docker holds on disk and which engine runs; never compromise the host or read the values of their environment.
 
 That limit is the agent's allowlist, not the mount: `:ro` on a Unix socket stops nothing from being written through it. It is in the examples as good practice, not as the protection.
 

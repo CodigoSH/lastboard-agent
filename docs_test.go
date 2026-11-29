@@ -38,6 +38,37 @@ func docPages(t *testing.T) []string {
 	return pages
 }
 
+// The number of calls is the agent's security claim, and the documents spell it
+// out in words. A route added without them leaves the security policy promising
+// less than a leaked token can reach.
+func TestTheDocumentsCountTheCallsTheAgentServes(t *testing.T) {
+	source, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatalf("read main.go: %v", err)
+	}
+	served := len(regexp.MustCompile(`docker\.Handle\("(GET|POST) /`).FindAll(source, -1))
+	words := []string{"one", "two", "three", "four", "five", "six", "seven", "eight",
+		"nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"}
+	if served < 1 || served > len(words) {
+		t.Fatalf("found %d routes in main.go: this test is looking for the wrong thing", served)
+	}
+	want := words[served-1]
+
+	// "calls" after a number, also joined by "_" as in the README's badge.
+	claim := regexp.MustCompile(`(?i)(?:\b|_)(` + strings.Join(words, "|") + `)[ _]calls`)
+	for _, page := range append(docPages(t), "README.md", "SECURITY.md") {
+		body, err := os.ReadFile(page)
+		if err != nil {
+			t.Fatalf("read %s: %v", page, err)
+		}
+		for _, found := range claim.FindAllStringSubmatch(string(body), -1) {
+			if !strings.EqualFold(found[1], want) {
+				t.Errorf("%s says %q, but the agent serves %s", page, strings.Trim(found[0], "_"), want)
+			}
+		}
+	}
+}
+
 // The site only adds the "Overview" entry when the front page is README.md.
 func TestDocsHaveAnOverviewThePageBuilderRecognises(t *testing.T) {
 	if _, err := os.Stat("docs/README.md"); err != nil {
