@@ -14,6 +14,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" http:
 
 If the request goes through a reverse proxy, a proxy that does not forward the `Authorization` header sends the agent a request with no token at all, and the agent answers `401`. Compare a call through the proxy with one straight to the agent.
 
+The agent's log says `refused a request without the right token from …` with the address that called. It writes that once a minute at the most, and adds how many refusals it left out. An address that is not your Lastboard host (or your proxy) is something else reaching the port: close it in your firewall. Behind a proxy the address is the proxy's.
+
 ## Lastboard says the host is not responding
 
 Lastboard cannot reach the agent at all. From the machine that runs Lastboard:

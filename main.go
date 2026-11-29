@@ -17,6 +17,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -545,19 +546,48 @@ func boundedLogs(next http.Handler) http.Handler {
 	})
 }
 
+// refusalEvery is how often, at the most, a refused request is written down.
+const refusalEvery = time.Minute
+
+// refusalLog tells the operator that someone is calling without the right
+// token. One line a minute at the most, with how many were left out: whoever
+// is hammering the port must not get to fill the log too. It writes the
+// caller's address and nothing the caller chose, neither token nor path.
+type refusalLog struct {
+	mu   sync.Mutex
+	last time.Time
+	held int
+}
+
+func (l *refusalLog) note(remoteAddr string, now time.Time) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if !l.last.IsZero() && now.Sub(l.last) < refusalEvery {
+		l.held++
+		return
+	}
+	address, _, err := net.SplitHostPort(remoteAddr)
+	if err != nil {
+		address = remoteAddr
+	}
+	more := ""
+	if l.held > 0 {
+		more = fmt.Sprintf(" (%d more refused since the last line)", l.held)
+	}
+	log.Printf("refused a request without the right token from %s%s", address, more)
+	l.last, l.held = now, 0
+}
+
 // authMiddleware validates the Bearer token from the Authorization header.
 // Uses constant-time comparison to prevent timing attacks.
 func authMiddleware(token string, next http.Handler) http.Handler {
 	expected := []byte(token)
+	refused := &refusalLog{}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		authHeader := r.Header.Get("Authorization")
-		parts := strings.SplitN(authHeader, " ", 2)
-		if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-			writeJSONError(w, http.StatusUnauthorized, "unauthorized")
-			return
-		}
-
-		if subtle.ConstantTimeCompare([]byte(parts[1]), expected) != 1 {
+		scheme, sent, found := strings.Cut(r.Header.Get("Authorization"), " ")
+		if !found || !strings.EqualFold(scheme, "Bearer") ||
+			subtle.ConstantTimeCompare([]byte(sent), expected) != 1 {
+			refused.note(r.RemoteAddr, time.Now())
 			writeJSONError(w, http.StatusUnauthorized, "unauthorized")
 			return
 		}

@@ -57,8 +57,12 @@ host. It cannot create, delete or enter one, and it cannot compromise the host.
 ## What it does not do
 
 - It stores nothing and sends nothing anywhere: no database, no telemetry, no
-  third party. It keeps no record of requests; its log carries its startup lines,
-  the token warning when there is one, and a line when it cannot reach Docker.
+  third party. It keeps no record of what it serves; its log carries its startup
+  lines, the token warning when there is one, a line when it cannot reach Docker,
+  and the address of a caller it refused for the token. That last one is written
+  once a minute at the most, with a count of the ones left out, and never carries
+  the token or the path that was tried. It does not block anyone: what stops
+  guessing is a long random token and a firewall in front of the port.
 - It uses only the Go standard library, and a test fails the day a module is
   required, so it is named in `NOTICE` before it ships.
 

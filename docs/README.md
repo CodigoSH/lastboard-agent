@@ -30,7 +30,7 @@ The other half of the setup lives in Lastboard: adding a host is covered in the 
 ## What it does not do
 
 - **It does not encrypt.** The agent speaks plain HTTP. Keep it on a network you trust, or put it behind a reverse proxy that terminates TLS.
-- **It does not log requests.** Its log carries its startup lines, a warning about a weak token when there is one, and a line when it cannot reach Docker.
+- **It does not log what it serves.** Its log carries its startup lines, a warning about a weak token when there is one, a line when it cannot reach Docker, and the address of a caller it refused for the token — one line a minute at the most.
 - **It does not update itself.** The agent is distributed as a container image: pull the new image and recreate the container.
 - **It does not send anything anywhere.** No telemetry, no third parties.
 

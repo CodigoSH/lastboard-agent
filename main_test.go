@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -12,9 +13,71 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 const testToken = "0123456789abcdef0123456789abcdef"
+
+// captureLog collects what the agent writes to its log until the test ends.
+func captureLog(t *testing.T) *strings.Builder {
+	t.Helper()
+	out := &strings.Builder{}
+	before := log.Writer()
+	log.SetOutput(out)
+	t.Cleanup(func() { log.SetOutput(before) })
+	return out
+}
+
+// Someone calling without the token shows in the log, once and not once a try,
+// and nothing they sent is written down.
+func TestRefusedRequestsAreLoggedWithoutFillingTheLog(t *testing.T) {
+	out := captureLog(t)
+	handler := newHandler(testToken, "/nonexistent.sock")
+	for i := range 50 {
+		r := httptest.NewRequest("GET", "/guessed-path", nil)
+		r.RemoteAddr = "192.0.2.7:4000"
+		if i%2 == 0 {
+			r.Header.Set("Authorization", "Bearer guessed-token")
+		}
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		if w.Code != http.StatusUnauthorized {
+			t.Fatalf("a request without the token = %d, want 401", w.Code)
+		}
+	}
+	got := out.String()
+	if n := strings.Count(got, "refused a request"); n != 1 {
+		t.Errorf("50 refusals in a moment wrote %d lines, want 1:\n%s", n, got)
+	}
+	if !strings.Contains(got, "from 192.0.2.7\n") {
+		t.Errorf("the line does not say who called:\n%s", got)
+	}
+	if strings.Contains(got, "guessed") {
+		t.Errorf("the log repeats what the caller sent:\n%s", got)
+	}
+}
+
+// A minute later the next one is written, with how many were left out.
+func TestTheNextRefusalLineCountsTheOnesLeftOut(t *testing.T) {
+	out := captureLog(t)
+	l := &refusalLog{}
+	start := time.Now()
+	for i := range 4 {
+		l.note("192.0.2.7:4000", start.Add(time.Duration(i)*time.Second))
+	}
+	l.note("[2001:db8::1]:4000", start.Add(refusalEvery))
+	l.note("192.0.2.7:4000", start.Add(3*refusalEvery))
+	got := out.String()
+	if n := strings.Count(got, "refused a request"); n != 3 {
+		t.Fatalf("wrote %d lines, want 3:\n%s", n, got)
+	}
+	if !strings.Contains(got, "from 2001:db8::1 (3 more refused since the last line)") {
+		t.Errorf("the second line does not count the three left out:\n%s", got)
+	}
+	if !strings.HasSuffix(got, "from 192.0.2.7\n") {
+		t.Errorf("the third line carries an old count:\n%s", got)
+	}
+}
 
 // fakeDocker stands in for the Docker socket and remembers every request that
 // reached it. The allowlist's promise is about what gets through to the

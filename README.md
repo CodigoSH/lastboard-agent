@@ -97,7 +97,7 @@ That limit is the agent's allowlist, not the mount: `:ro` on a Unix socket stops
 
 ### Privacy
 
-The agent stores nothing and sends nothing anywhere. It keeps no record of requests: its log carries its startup lines, the token warning when there is one, and a line when it cannot reach Docker.
+The agent stores nothing and sends nothing anywhere. It keeps no record of what it serves: its log carries its startup lines, the token warning when there is one, a line when it cannot reach Docker, and the address of a caller it refused for the token, once a minute at the most.
 
 ---
 
