@@ -100,7 +100,9 @@ jobs:
       - name: Login to registry
         env:
           CI_TOKEN: ${{ secrets.CI_TOKEN }}
-        run: echo "${CI_TOKEN}" | docker login git.codigosh.com -u ${{ github.actor }} --password-stdin
+          # Through the environment, so the name reaches the shell as a value and never as script.
+          ACTOR: ${{ github.actor }}
+        run: echo "${CI_TOKEN}" | docker login git.codigosh.com -u "${ACTOR}" --password-stdin
 
       - name: Set up Docker Buildx
         run: |
