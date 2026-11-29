@@ -45,15 +45,25 @@ jobs:
           # Retry transient gateway errors (e.g. 504) on external downloads.
           CURL="curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 30"
 
+          # Both run with the Docker socket and the registry token in reach, so
+          # each is checked against a fixed sum before it is unpacked or run. A
+          # new version needs its new sum here, or this step fails. Buildx
+          # publishes its sums (checksums.txt on the release); Docker publishes
+          # none for the static archive, so that one is the sum of the file as
+          # it was when the version was pinned.
+
           # Docker CLI static binary (pinned, no apt/systemd deps)
           $CURL "https://download.docker.com/linux/static/stable/x86_64/docker-29.9.2.tgz" \
-            | tar xz --strip-components=1 -C /usr/local/bin docker/docker
+            -o /tmp/docker-cli.tgz
+          echo "9ac225999fd5e863f7694c728ef23d480616b1e5639328fa309befd4243d69eb  /tmp/docker-cli.tgz" | sha256sum -c -
+          tar xzf /tmp/docker-cli.tgz --strip-components=1 -C /usr/local/bin docker/docker
 
           # Buildx plugin (pinned)
           mkdir -p /usr/lib/docker/cli-plugins
           $CURL "https://github.com/docker/buildx/releases/download/v0.38.1/buildx-v0.38.1.linux-amd64" \
-            -o /usr/lib/docker/cli-plugins/docker-buildx
-          chmod +x /usr/lib/docker/cli-plugins/docker-buildx
+            -o /tmp/docker-buildx
+          echo "e25d5cd675092bb5d1d03632fdc46cdf3fede7b514dc5f023a105e00d3ce5ad4  /tmp/docker-buildx" | sha256sum -c -
+          install -m 0755 /tmp/docker-buildx /usr/lib/docker/cli-plugins/docker-buildx
 
       - name: Set lowercase image name
         id: vars
