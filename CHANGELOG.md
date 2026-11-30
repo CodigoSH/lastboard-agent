@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1] - 2026-11-30
+
+### Added
+- The log names the address of a caller refused for the token: `refused a request without the right token from …`, once a minute at the most, with how many were left out. It never carries the token or the path that was tried, and it blocks nobody. Behind a reverse proxy the address is the proxy's.
+
+### Changed
+- The security policy and the README count the ten calls the agent allows, and say that the agent does not encrypt: keep its port on a network you trust, or put it behind a reverse proxy that terminates TLS.
+
 ## [1.6.0] - 2026-11-23
 
 ### Added
