@@ -212,12 +212,6 @@ Special thanks to everyone supporting our mission.
   <img src="https://opencollective.com/codigosh/tiers/backer.svg?width=890&button=false" />
 </a>
 
-### Organizations
-We appreciate the organizations that support us as a gesture of goodwill to help maintain our infrastructure.
-<a href="https://opencollective.com/codigosh">
-  <img src="https://opencollective.com/codigosh/tiers/sponsor.svg?width=890&button=false" />
-</a>
-
 ---
 
 ## Credits
