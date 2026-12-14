@@ -243,8 +243,8 @@ const FIND = `
 async function openDockerPage() {
     await evaluate(`
         ${FIND}
-        for (let i = 0; i < 60 && !find(document, '[title="Docker"]'); i++) await new Promise((r) => setTimeout(r, 250));
-        const button = find(document, '[title="Docker"]');
+        for (let i = 0; i < 60 && !find(document, '#docker-toggle'); i++) await new Promise((r) => setTimeout(r, 250));
+        const button = find(document, '#docker-toggle');
         if (!button) throw new Error('no Docker button in the top bar — are the hosts saved?');
         (button.closest('button') || button).click();`);
 }
@@ -438,7 +438,7 @@ async function main() {
     console.log('▶ photographing the Docker page…');
     const desktop = join(WORK, 'desktop.png'), tablet = join(WORK, 'tablet.png');
     await shoot(app, 1280, 800, 2, false, 'overview', expected, desktop);
-    await shoot(app, 1180, 820, 2, true, 'containers', expected, tablet);
+    await shoot(app, 768, 620, 2, true, 'containers', expected, tablet);
     await shoot(app, 1440, 900, 1, false, 'overview', expected, DOC_OUT);
     await shootPanel(app, expected, 'jellyfin', DOC_PANEL_OUT);
 
