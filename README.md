@@ -18,7 +18,7 @@
 
   <br />
 
-  <img src="assets/mockup.png" alt="Lastboard Agent — Lastboard's Docker page listing the containers of two hosts, each reached through an agent, on a laptop and a tablet" width="92%" style="border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);" />
+  <img src="assets/mockup.png" alt="Lastboard Agent — Lastboard's Docker / Podman page listing the containers of two hosts, each reached through an agent, on a laptop and a tablet" width="92%" style="border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);" />
 
   <br /><br />
 
