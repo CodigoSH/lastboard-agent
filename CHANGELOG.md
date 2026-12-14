@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] - 2026-12-14
+
+### Security
+- Built with Go 1.27.5, which fixes GO-2026-7052: excessive CPU use in Go's reverse proxy, which the agent uses to reach the Docker daemon, when the daemon side sends a very large number of trailers. The container image is built with it.
+
 ## [1.6.1] - 2026-11-30
 
 ### Added
